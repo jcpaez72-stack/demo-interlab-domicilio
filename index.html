@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#075E54">
+<title>InterNOVA · F3 Servicio a Domicilio · WhatsApp Flow</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{
+  --g1:#064E47;--g2:#075E54;--g3:#128C7E;
+  --wa:#25D366;--wam:#DCF8C6;
+  --chat:#E5DDD5;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace;
+  --waflow:#008069;--wabtn:#00A884;--wabg:#F0F2F5;--watxt:#111B21;--wasub:#667781;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0a0a;font-family:var(--f)}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#021a17,#053d36 45%,#064E47);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;transition:opacity .5s;overflow-y:auto}
+#intro.hide{opacity:0;pointer-events:none}
+.il{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#075E54,#25D366);display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:14px;box-shadow:0 0 0 1px rgba(37,211,102,.25),0 8px 40px rgba(37,211,102,.25)}
+.ibr{color:rgba(255,255,255,.4);font-size:10px;letter-spacing:5px;text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.itr{color:#fff;font-size:26px;font-weight:800;letter-spacing:-1px;text-align:center;margin-bottom:4px}
+.isu{color:rgba(255,255,255,.5);font-size:11px;text-align:center;margin-bottom:18px;line-height:1.5;max-width:380px}
+.altpicker{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;margin-bottom:18px}
+.altcard{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;cursor:pointer;transition:all .15s;text-align:left}
+.altcard:hover{background:rgba(37,211,102,.1);border-color:rgba(37,211,102,.4)}
+.altcard:active{transform:scale(.98)}
+.altlbl{font-size:9px;color:var(--wa);font-weight:800;letter-spacing:1px;margin-bottom:4px}
+.alttit{font-size:14px;color:#fff;font-weight:700;margin-bottom:3px}
+.altdesc{font-size:10.5px;color:rgba(255,255,255,.5);line-height:1.4}
+.icr{margin-top:10px;text-align:center}
+.icr-n{color:rgba(255,255,255,.65);font-size:11px;font-weight:700}
+.icr-r{color:rgba(255,255,255,.3);font-size:9px;margin-top:2px}
+.icr-t{color:var(--wa);font-size:9px;font-weight:700;margin-top:2px;letter-spacing:.5px}
+
+/* MAIN */
+#main{display:none;flex-direction:column}
+#main.show{display:flex}
+
+/* TOPBAR */
+.topbar{background:var(--g2);flex-shrink:0}
+.tb1{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.tbback{background:rgba(255,255,255,.1);border:none;color:#fff;font-size:16px;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#128C7E,#25D366);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.tbn{color:#fff;font-size:13px;font-weight:700}
+.tbs{color:rgba(255,255,255,.55);font-size:9px;margin-top:1px}
+.tbbg{margin-left:auto;background:rgba(37,211,102,.2);border:1px solid rgba(37,211,102,.35);border-radius:6px;padding:3px 8px;color:#4ADE80;font-size:8px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.ctx{background:rgba(0,0,0,.22);padding:4px 12px;display:flex;align-items:center;gap:5px}
+.ctxd{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pu 2s infinite;flex-shrink:0}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.2}}
+.ctxl{font-size:8px;color:rgba(255,255,255,.3);font-weight:700;letter-spacing:.5px}
+.ctxv{font-size:9px;color:#4ADE80;font-weight:700;margin-left:auto;max-width:75%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--m)}
+
+/* CHAT */
+.chat{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:5px;background:var(--chat);-webkit-overflow-scrolling:touch}
+.dp{align-self:center;background:rgba(0,0,0,.1);border-radius:10px;padding:3px 12px;font-size:10px;color:#777}
+.sm{align-self:center;background:rgba(7,94,84,.09);border:1px solid rgba(7,94,84,.16);border-radius:10px;padding:5px 12px;font-size:10px;color:var(--g2);font-weight:600;text-align:center;max-width:95%;line-height:1.5}
+.b{max-width:86%;border-radius:13px;padding:9px 12px;font-size:13px;line-height:1.6;word-break:break-word}
+.b.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.b.usr{background:var(--wam);align-self:flex-end;border-top-right-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bt{font-size:9px;color:#aaa;margin-top:4px;text-align:right}
+.b.bot .bt{text-align:left}
+.lvl{display:inline-flex;align-items:center;gap:3px;font-size:8px;font-weight:700;padding:2px 6px;border-radius:5px;margin-top:5px;border:.5px solid;font-family:var(--m);letter-spacing:.3px}
+.nlu{background:#EDE9FE;color:#6D28D9;border-color:#6D28D9}
+.api{background:#D1FAE5;color:#065F46;border-color:#065F46}
+.flw{background:#DBEAFE;color:#1E40AF;border-color:#1E40AF}
+
+/* Botón CTA independiente (iOS compatible) */
+.cta-action-btn{align-self:flex-start;background:var(--wa);color:#fff;border:none;border-radius:22px;padding:13px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 12px rgba(37,211,102,.4);margin-top:2px;margin-bottom:4px;max-width:88%;display:inline-flex;align-items:center;gap:6px;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+.cta-action-btn:active{transform:scale(.96);background:#1FBD5C}
+
+/* IMAGEN ORDEN MÉDICA */
+.userimg{max-width:88%;align-self:flex-end;background:var(--wam);border-radius:13px;border-top-right-radius:3px;padding:5px;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
+.userimg-thumb{width:100%;max-width:240px;border-radius:9px;background:linear-gradient(135deg,#FFF,#F8FAFC);border:1px solid #E2E8F0;padding:14px;display:block;position:relative;min-height:160px}
+.userimg-header{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid #075E54;margin-bottom:8px}
+.userimg-logo{width:24px;height:24px;border-radius:4px;background:#075E54;color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.userimg-h-t{font-size:9px;font-weight:700;color:#075E54;letter-spacing:.3px}
+.userimg-h-s{font-size:7px;color:#888;margin-top:1px}
+.userimg-line{font-size:8.5px;color:#333;line-height:1.5;font-family:Georgia,serif}
+.userimg-line-b{font-weight:700;color:#075E54}
+.userimg-exam{font-size:9px;color:#222;padding:1px 0;font-family:Georgia,serif;display:flex;gap:5px}
+.userimg-exam::before{content:'•';color:#666}
+.userimg-bt{font-size:9px;color:#666;padding:4px 8px 1px;text-align:right}
+
+/* OCR result */
+.ocrresult{align-self:flex-start;max-width:92%;background:#fff;border-radius:13px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.ocrres-h{background:linear-gradient(135deg,#7C3AED,#A855F7);padding:11px 14px;display:flex;align-items:center;gap:10px}
+.ocrres-h-ico{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ocrres-h-t{color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}
+.ocrres-h-s{color:rgba(255,255,255,.7);font-size:9px;margin-top:1px}
+.ocrres-b{padding:11px 14px}
+.ocrres-info{font-size:11px;color:#444;margin-bottom:10px;line-height:1.5}
+.ocrres-row{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #f5f5f5}
+.ocrres-row:last-child{border:none}
+.ocrres-check{width:18px;height:18px;border-radius:50%;background:#10B981;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;margin-top:1px}
+.ocrres-check.api{background:#F59E0B}
+.ocrres-info-w{flex:1}
+.ocrres-name{font-size:12px;color:#111;font-weight:600;line-height:1.3}
+.ocrres-meta{font-size:9.5px;color:#666;margin-top:2px;font-family:var(--m)}
+.ocrres-tag-api{display:inline-block;background:#FEF3C7;color:#92400E;border-radius:4px;padding:1px 6px;font-size:8.5px;font-weight:700;margin-top:3px;border:.5px solid #F59E0B;font-family:var(--m);letter-spacing:.3px}
+.ocrres-price{font-size:13px;font-weight:800;color:#065F46;text-align:right;font-family:var(--m);flex-shrink:0}
+.ocrres-total{background:#F0FDF4;border-radius:8px;padding:8px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.ocrres-total-l{font-size:10px;font-weight:700;color:#065F46}
+.ocrres-total-v{font-size:16px;font-weight:800;color:#065F46;font-family:var(--m)}
+.ocrres-note{font-size:9.5px;color:#555;margin-top:8px;padding:7px 9px;background:#F3F4F6;border-radius:6px;line-height:1.5}
+
+/* Resumen del Flow ENVIADO */
+.flowmsg{background:var(--wam);align-self:flex-end;border-radius:13px;border-top-right-radius:3px;max-width:90%;box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden}
+.flowmsg-h{background:rgba(0,0,0,.04);padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,0,0,.06)}
+.flowmsg-h-ico{width:24px;height:24px;border-radius:50%;background:var(--g2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.flowmsg-h-tit{font-size:11px;font-weight:700;color:#222;flex:1}
+.flowmsg-h-sub{font-size:9px;color:#666;margin-top:1px}
+.flowmsg-b{padding:8px 12px}
+.flowmsg-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:3px 0;font-size:11.5px}
+.flowmsg-row-k{color:#5a5a5a;flex-shrink:0}
+.flowmsg-row-v{color:#111;font-weight:600;text-align:right}
+.flowmsg-divider{height:1px;background:rgba(0,0,0,.06);margin:6px 0}
+.flowmsg-list{font-size:11px;color:#333;padding:2px 0 4px;line-height:1.5}
+.flowmsg-list-i{display:flex;align-items:center;gap:6px;padding:1px 0}
+.flowmsg-list-i .d{color:#888;font-size:9px}
+.flowmsg-total{background:#075E54;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;border-radius:6px;margin-top:5px}
+.flowmsg-total-l{font-size:10px;font-weight:700;letter-spacing:.5px}
+.flowmsg-total-v{font-size:15px;font-weight:800;font-family:var(--m)}
+.flowmsg-bt{font-size:9px;color:#666;padding:0 12px 6px;text-align:right}
+
+/* PANEL ASESOR */
+.apanel{align-self:flex-start;max-width:93%;background:linear-gradient(135deg,#1E1B4B,#2D2A6E);border-radius:13px;border-top-left-radius:3px;padding:0;box-shadow:0 2px 12px rgba(0,0,0,.25);overflow:hidden}
+.aphdr{background:rgba(0,0,0,.25);padding:9px 14px;display:flex;align-items:center;gap:8px}
+.aphdr-ico{width:24px;height:24px;border-radius:50%;background:#A5B4FC;color:#1E1B4B;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:800}
+.aphdr-t{color:#A5B4FC;font-size:10px;font-weight:800;letter-spacing:.5px}
+.aphdr-s{color:rgba(255,255,255,.4);font-size:9px;margin-top:1px}
+.apbody{padding:11px 14px}
+.aps{font-size:9px;color:#A5B4FC;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-top:8px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid rgba(165,180,252,.2)}
+.aps:first-child{margin-top:0}
+.apr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px;gap:8px}
+.apk{color:rgba(255,255,255,.4);font-size:10px;flex-shrink:0}
+.apv{color:#fff;font-size:10px;font-weight:600;text-align:right;line-height:1.4}
+.apnote{color:rgba(255,255,255,.4);font-size:9px;margin-top:10px;border-top:1px solid rgba(255,255,255,.08);padding-top:7px;font-style:italic;line-height:1.5}
+.apnote strong{color:#A5B4FC}
+
+/* CARD DE CONFIRMACIÓN DE CITA */
+.citacard{align-self:flex-start;max-width:93%;background:#fff;border-radius:13px;border-top-left-radius:3px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.citacard-h{background:linear-gradient(135deg,var(--g1),var(--g2));padding:11px 14px;display:flex;align-items:center;gap:10px}
+.citacard-h-ico{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.citacard-h-t{color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px}
+.citacard-h-s{color:rgba(255,255,255,.65);font-size:9px;margin-top:1px}
+.citacard-b{padding:12px 14px}
+.citacard-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid #F5F5F5;gap:8px}
+.citacard-row:last-child{border:none}
+.citacard-k{font-size:10px;color:#888;font-weight:700;letter-spacing:.3px}
+.citacard-v{font-size:12px;color:#111;font-weight:600;text-align:right}
+.citacard-cot{margin-top:10px;padding-top:10px;border-top:1.5px solid #E5E5E5}
+.citacard-exam{display:flex;justify-content:space-between;padding:3px 0;font-size:11px}
+.citacard-exam-n{color:#333}
+.citacard-exam-p{color:#075E54;font-weight:600;font-family:var(--m)}
+.citacard-recargo{display:flex;justify-content:space-between;padding:5px 0;font-size:11px;color:#92400E;background:#FEF3C7;border-radius:5px;padding:5px 8px;margin-top:5px}
+.citacard-recargo-n{font-weight:600}
+.citacard-recargo-p{font-weight:800;font-family:var(--m)}
+.citacard-tot{display:flex;justify-content:space-between;background:#F0FDF4;border-radius:7px;padding:8px 12px;margin-top:6px}
+.citacard-tot-l{font-size:11px;font-weight:700;color:#065F46}
+.citacard-tot-v{font-size:17px;font-weight:800;color:#065F46;font-family:var(--m)}
+.citacard-code{background:var(--g2);color:#fff;border-radius:6px;padding:7px 12px;margin-top:8px;font-family:var(--m);font-size:11px;font-weight:700;text-align:center;letter-spacing:1px}
+.citacard-note{font-size:9.5px;color:#666;margin-top:8px;padding:7px 9px;background:#FFFBEB;border-left:3px solid #F59E0B;border-radius:5px;line-height:1.5}
+
+/* ─────────────────────────────────────────────────
+   WHATSAPP FLOW
+   ───────────────────────────────────────────────── */
+.flowmodal{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#fff;display:none}
+.flowmodal.show{display:flex;flex-direction:column}
+body.flow-open #main{pointer-events:none;touch-action:none}
+.flowsheet{flex:1;min-height:0;display:flex;flex-direction:column;animation:slideUp .3s;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--watxt);background:#fff}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+.flowhead{background:var(--wabg);padding:14px 14px 11px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:1px solid #E9EDEF}
+.flowclose{background:transparent;border:none;color:var(--watxt);width:30px;height:30px;font-size:22px;cursor:pointer;font-weight:300}
+.flowtitlewrap{flex:1}
+.flowtitle{font-size:14px;font-weight:600;color:var(--watxt);line-height:1.2}
+.flowsub{color:var(--wasub);font-size:10px;margin-top:2px;display:flex;align-items:center;gap:4px}
+
+.flowprog{display:flex;gap:3px;padding:8px 14px;background:#fff;flex-shrink:0}
+.flowprog-bar{flex:1;height:3px;background:#E9EDEF;border-radius:2px;overflow:hidden}
+.flowprog-bar.on{background:var(--wabtn)}
+.flowprog-bar.done{background:var(--wabtn)}
+
+.flowbody{flex:1;overflow-y:auto;padding:18px 18px 12px;background:#fff;-webkit-overflow-scrolling:touch}
+.flowscreentit{font-size:18px;font-weight:600;color:var(--watxt);margin-bottom:6px;line-height:1.25}
+.flowscreendesc{font-size:13px;color:var(--wasub);margin-bottom:18px;line-height:1.5}
+
+.flowfield{margin-bottom:16px}
+.flowlbl{font-size:13px;font-weight:600;color:var(--watxt);margin-bottom:6px;display:flex;align-items:center;gap:3px}
+.flowlbl .req{color:#dc2626}
+.flowinp{width:100%;border:1px solid #D1D7DB;border-radius:8px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;transition:border-color .15s;background:#fff;color:var(--watxt)}
+.flowinp:focus{border-color:var(--wabtn);border-width:1.5px;padding:10.5px 12.5px}
+.flowinp::placeholder{color:#A8A8A8}
+.flowtextarea{width:100%;border:1px solid #D1D7DB;border-radius:8px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:var(--watxt);min-height:70px;resize:vertical}
+.flowtextarea:focus{border-color:var(--wabtn);border-width:1.5px}
+.flowselect{width:100%;border:1px solid #D1D7DB;border-radius:8px;padding:11px 13px;font-size:14px;font-family:inherit;outline:none;background:#fff;color:var(--watxt);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23667781'%3E%3Cpath d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:38px}
+
+/* Radio cards forma de pago */
+.flowradios{display:flex;flex-direction:column;gap:10px}
+.flowradio{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #D1D7DB;border-radius:10px;padding:14px;cursor:pointer;transition:all .15s}
+.flowradio.on{border-color:var(--wabtn);border-width:1.5px;background:#F0FAF4;padding:13.5px}
+.flowradio-dot{width:20px;height:20px;border-radius:50%;border:2px solid #C0C5C8;flex-shrink:0;position:relative;transition:all .15s}
+.flowradio.on .flowradio-dot{border-color:var(--wabtn)}
+.flowradio.on .flowradio-dot::after{content:'';position:absolute;inset:3px;background:var(--wabtn);border-radius:50%}
+.flowradio-info{flex:1;min-width:0}
+.flowradio-tit{font-size:14px;font-weight:600;color:var(--watxt);line-height:1.3}
+.flowradio-sub{font-size:11px;color:var(--wasub);margin-top:2px;line-height:1.4}
+.flowradio-icon{font-size:22px;flex-shrink:0}
+
+/* Horarios info */
+.flowhorarios{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:11px 12px;margin-top:8px}
+.flowhorarios-t{font-size:11px;font-weight:700;color:#1E40AF;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.flowhorarios-l{font-size:11px;color:#1E3A8A;line-height:1.6}
+
+/* Nota importante (amarillo/naranja) */
+.flownote{background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:11px;color:#9A3412;line-height:1.5;display:flex;gap:8px}
+.flownote-ico{font-size:14px;flex-shrink:0}
+.flownote strong{font-weight:700}
+
+/* Resumen final del Flow */
+.summbox{background:#F7F8FA;border:1px solid #E9EDEF;border-radius:10px;padding:13px 14px;margin-bottom:14px}
+.summsec{margin-bottom:10px}
+.summsec:last-child{margin-bottom:0}
+.summlbl{font-size:10px;color:var(--wasub);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.summval{font-size:13px;color:var(--watxt);font-weight:500;line-height:1.45}
+
+/* Footer del Flow */
+.flowfoot{background:#fff;border-top:1px solid #E9EDEF;padding:10px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));flex-shrink:0;display:flex;align-items:center;gap:10px}
+.flowfoot-info{flex:1;min-width:0}
+.flowfoot-tot-l{font-size:10px;color:var(--wasub);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.flowfoot-tot-v{font-size:19px;font-weight:700;color:var(--watxt);font-family:var(--m);line-height:1.2}
+.flowfoot-tot-c{font-size:10px;color:var(--wasub);margin-top:1px}
+.flowsend{background:var(--wabtn);color:#fff;border:none;border-radius:24px;padding:13px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0;min-width:110px;transition:all .15s}
+.flowsend:active:not(:disabled){background:#008F70;transform:scale(.97)}
+.flowsend:disabled{background:#D1D7DB;color:#fff;cursor:default}
+
+/* IBAR */
+.ibar{background:#F0EAE0;padding:5px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));flex-shrink:0;border-top:1px solid rgba(0,0,0,.06)}
+.irow{display:flex;align-items:center;gap:7px;max-width:600px;margin:0 auto}
+.ihnt{text-align:center;font-size:9px;color:#aaa;margin-top:3px}
+.inxt{flex:1;background:var(--wa);color:#fff;border:none;border-radius:22px;padding:12px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 10px rgba(37,211,102,.35);transition:transform .15s}
+.inxt:active{transform:scale(.97)}
+.inxt:disabled{background:#ccc;box-shadow:none;cursor:default}
+.irst{background:rgba(7,94,84,.08);border:1.5px solid rgba(7,94,84,.2);color:var(--g2);border-radius:22px;padding:12px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--f);white-space:nowrap;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="il">🏠</div>
+  <div class="ibr">WDB / 593IA · Jelou</div>
+  <div class="itr">F3 · Servicio a Domicilio</div>
+  <div class="isu">Demo refinada · WhatsApp Flow nativo<br>Toma de muestras a domicilio · ¡Vamos hasta donde estés!</div>
+  <div class="altpicker">
+    <div class="altcard" onclick="startAlt(1)">
+      <div class="altlbl">ALTERNATIVA 1</div>
+      <div class="alttit">Con Asesor</div>
+      <div class="altdesc">Recibe imagen + Formulario datos · Asesor coordina cita y confirma cobertura del sector</div>
+    </div>
+    <div class="altcard" onclick="startAlt(2)">
+      <div class="altlbl">ALTERNATIVA 2</div>
+      <div class="alttit">Automatizada</div>
+      <div class="altdesc">OCR + IA + API 557 · Cotización con recargo $7.21 · Agendamiento automático sin asesor</div>
+    </div>
+  </div>
+  <div class="icr">
+    <div class="icr-n">Juan Carlos Páez · WDB / 593IA</div>
+    <div class="icr-r">F3 Servicio a Domicilio</div>
+    <div class="icr-t">JELOU Platform Partner · 593IA</div>
+  </div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div class="tb1">
+      <button class="tbback" onclick="goIntro()">←</button>
+      <div class="av">IN</div>
+      <div style="flex:1"><div class="tbn">InterNOVA ✓</div><div class="tbs" id="bst">F3 · Powered by Jelou</div></div>
+      <div class="tbbg" id="altbadge">ALT 1</div>
+    </div>
+    <div class="ctx"><div class="ctxd"></div><div class="ctxl">CONTEXTO JELOU</div><div class="ctxv" id="ctx">Sesión nueva</div></div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="ibar">
+    <div class="irow">
+      <button class="irst" onclick="restart()">↺ Reiniciar</button>
+      <button class="inxt" id="nxtbtn" onclick="nextStep()">▶ Siguiente paso</button>
+    </div>
+    <div class="ihnt" id="hint">Presiona Siguiente paso para avanzar</div>
+  </div>
+</div>
+
+<div class="flowmodal" id="flowmodal">
+  <div class="flowsheet">
+    <div class="flowhead">
+      <button class="flowclose" onclick="closeFlow()">✕</button>
+      <div class="flowtitlewrap">
+        <div class="flowtitle" id="flowtitle">Servicio a Domicilio</div>
+        <div class="flowsub">🔒 <span>Gestionado por Interlab</span></div>
+      </div>
+    </div>
+    <div class="flowprog" id="flowprog"></div>
+    <div class="flowbody" id="flowbody"></div>
+    <div class="flowfoot">
+      <div class="flowfoot-info" id="flowfootinfo"></div>
+      <button class="flowsend" id="flowsend" onclick="flowNext()">Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+function fixH(){
+  var m=document.getElementById('main');
+  if(m&&m.classList.contains('show'))m.style.height=window.innerHeight+'px';
+}
+window.addEventListener('resize',fixH);
+window.addEventListener('orientationchange',function(){setTimeout(fixH,300);});
+
+var currentAlt=1, stepIdx=0;
+
+function ts(){var n=new Date();return n.getHours()+':'+('0'+n.getMinutes()).slice(-2);}
+function scrollDn(){
+  var c=document.getElementById('chat');
+  if(!c)return;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){c.scrollTop=c.scrollHeight+9999;});
+  });
+}
+function setCtx(t){document.getElementById('ctx').textContent=t;}
+function setHint(t){document.getElementById('hint').textContent=t;}
+function done(){
+  document.getElementById('nxtbtn').textContent='✅ Completado';
+  document.getElementById('nxtbtn').disabled=true;
+  setHint('Flujo completado. Presiona Reiniciar o vuelve para ver la otra alternativa.');
+}
+
+function addBot(html,tag,lvl){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  var em={api:'⚡',nlu:'🧠',flw:'📋'}[lvl]||'🧠';
+  d.innerHTML=html+'<br><span class="lvl '+lvl+'">'+em+' '+tag+'</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);scrollDn();
+}
+function addBotCTA(txt,btnText,btnAction){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  d.innerHTML=txt+'<br><span class="lvl flw">📋 WhatsApp Flow · Jelou</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);
+  var btn=document.createElement('button');
+  btn.className='cta-action-btn';
+  btn.innerHTML='📋 '+btnText;
+  btn.setAttribute('type','button');
+  btn.addEventListener('click',function(){eval(btnAction);});
+  c.appendChild(btn);
+  scrollDn();
+}
+function addUsr(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b usr';
+  d.innerHTML=t.replace(/\n/g,'<br>')+'<div class="bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+function addSys(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='sm';d.innerHTML=t;c.appendChild(d);scrollDn();
+}
+function addDp(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='dp';d.textContent=t;c.appendChild(d);scrollDn();
+}
+
+// Imagen de orden médica
+function addUserOrderImage(){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='userimg';
+  d.innerHTML='<div class="userimg-thumb">'
+    +'<div class="userimg-header">'
+    +'<div class="userimg-logo">IL</div>'
+    +'<div style="flex:1"><div class="userimg-h-t">INTERLAB · ORDEN DE LABORATORIO</div><div class="userimg-h-s">Documento médico</div></div>'
+    +'</div>'
+    +'<div class="userimg-line"><span class="userimg-line-b">Paciente:</span> Carlos Méndez Ruiz</div>'
+    +'<div class="userimg-line"><span class="userimg-line-b">CI:</span> 0923456789 · <span class="userimg-line-b">Fecha:</span> 21 may 2026</div>'
+    +'<div class="userimg-line"><span class="userimg-line-b">Médico:</span> Dr. Andrés Velasco · MED-12847</div>'
+    +'<div class="userimg-line" style="margin-top:6px;font-weight:700;color:#075E54">EXÁMENES SOLICITADOS:</div>'
+    +'<div class="userimg-exam">Hemograma completo</div>'
+    +'<div class="userimg-exam">Glucosa en ayunas</div>'
+    +'<div class="userimg-exam">Perfil lipídico completo</div>'
+    +'<div class="userimg-exam">TSH</div>'
+    +'<div class="userimg-exam">Ferritina sérica</div>'
+    +'</div>'
+    +'<div class="userimg-bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// Card OCR
+function addOCRResult(){
+  var c=document.getElementById('chat');
+  var el=document.createElement('div');el.className='ocrresult';
+  var detected=[
+    {ref:'Hemograma completo',cod:'HEM',sub:'H1 · Hematología',p:9.50,api:false},
+    {ref:'Glucosa en ayunas',cod:'GLUA',sub:'H1 · Bioquímica',p:8.50,api:false},
+    {ref:'Perfil lipídico (4 pruebas)',cod:'LIPI',sub:'H1 · Perfil lipídico',p:32.00,api:false},
+    {ref:'TSH',cod:'TSH',sub:'H2 · Endocrinología',p:12.00,api:false},
+    {ref:'Ferritina sérica',cod:'FERR',sub:'Esp · Hierro · Vía API 557',p:16.50,api:true},
+  ];
+  var rows='',tot=0;
+  detected.forEach(function(e){
+    tot+=e.p;
+    rows+='<div class="ocrres-row">'
+      +'<div class="ocrres-check'+(e.api?' api':'')+'">✓</div>'
+      +'<div class="ocrres-info-w">'
+      +'<div class="ocrres-name">'+e.ref+'</div>'
+      +'<div class="ocrres-meta">'+e.cod+' · '+e.sub+'</div>'
+      +(e.api?'<div class="ocrres-tag-api">⚡ API Interlab</div>':'')
+      +'</div>'
+      +'<div class="ocrres-price">$'+e.p.toFixed(2)+'</div>'
+      +'</div>';
+  });
+  el.innerHTML='<div class="ocrres-h">'
+    +'<div class="ocrres-h-ico">🤖</div>'
+    +'<div><div class="ocrres-h-t">OCR + IA · ANÁLISIS COMPLETO</div><div class="ocrres-h-s">5 exámenes detectados en su orden</div></div>'
+    +'</div>'
+    +'<div class="ocrres-b">'
+    +'<div class="ocrres-info">He analizado su orden médica y detecté los siguientes exámenes:</div>'
+    +rows
+    +'<div class="ocrres-total"><span class="ocrres-total-l">SUBTOTAL EXÁMENES</span><span class="ocrres-total-v">$'+tot.toFixed(2)+'</span></div>'
+    +'<div class="ocrres-note">✓ 4 exámenes del catálogo principal<br>⚡ <strong>Ferritina sérica</strong> identificada vía API 557 exámenes Interlab</div>'
+    +'</div>';
+  c.appendChild(el);scrollDn();
+}
+
+// Resumen del Flow enviado
+function addFlowSubmittedMsg(data){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='flowmsg';
+  var rows=data.fields.map(function(f){
+    return '<div class="flowmsg-row"><span class="flowmsg-row-k">'+f[0]+'</span><span class="flowmsg-row-v">'+f[1]+'</span></div>';
+  }).join('');
+  var exams='';
+  if(data.exams&&data.exams.length){
+    exams='<div class="flowmsg-divider"></div><div class="flowmsg-row" style="margin-bottom:3px"><span class="flowmsg-row-k" style="font-weight:700">Exámenes</span></div>';
+    exams+='<div class="flowmsg-list">';
+    data.exams.forEach(function(e){
+      exams+='<div class="flowmsg-list-i"><span class="d">•</span><span>'+e.n+'</span><span style="margin-left:auto;font-family:\'JetBrains Mono\',monospace;font-size:10.5px">$'+e.p.toFixed(2)+'</span></div>';
+    });
+    exams+='</div>';
+  }
+  var total='';
+  if(data.total){
+    total='<div class="flowmsg-total"><span class="flowmsg-total-l">TOTAL ESTIMADO</span><span class="flowmsg-total-v">$'+data.total.toFixed(2)+'</span></div>';
+  }
+  d.innerHTML='<div class="flowmsg-h"><div class="flowmsg-h-ico">📋</div>'
+    +'<div style="flex:1"><div class="flowmsg-h-tit">'+data.title+'</div><div class="flowmsg-h-sub">Formulario enviado</div></div></div>'
+    +'<div class="flowmsg-b">'+rows+exams+total+'</div>'
+    +'<div class="flowmsg-bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+
+// Panel asesor
+function addAsesorPanel(data,nota){
+  var c=document.getElementById('chat');
+  var p=document.createElement('div');p.className='apanel';
+  var html='<div class="aphdr"><div class="aphdr-ico">A</div>'
+    +'<div><div class="aphdr-t">CONTEXTO TRANSFERIDO AL ASESOR</div><div class="aphdr-s">Jelou · Historial chat + Formulario domicilio</div></div>'
+    +'</div><div class="apbody">';
+  data.sections.forEach(function(s){
+    html+='<div class="aps">'+s.title+'</div>';
+    if(s.fields){
+      s.fields.forEach(function(f){
+        html+='<div class="apr"><span class="apk">'+f[0]+'</span><span class="apv">'+f[1]+'</span></div>';
+      });
+    }
+  });
+  html+=(nota?'<div class="apnote">'+nota+'</div>':'')+'</div>';
+  p.innerHTML=html;
+  c.appendChild(p);scrollDn();
+}
+
+// Card confirmación cita con cotización
+function addConfirmacionCita(){
+  var c=document.getElementById('chat');
+  var el=document.createElement('div');el.className='citacard';
+  var cod='DOM-2026-'+Math.floor(1000+Math.random()*9000);
+  var subtot=78.50;
+  var recargo=7.21;
+  var total=subtot+recargo;
+  el.innerHTML=
+    '<div class="citacard-h">'
+    +'<div class="citacard-h-ico">🏠</div>'
+    +'<div><div class="citacard-h-t">CITA AGENDADA · DOMICILIO</div><div class="citacard-h-s">Sujeto a confirmación de cobertura del sector</div></div>'
+    +'</div>'
+    +'<div class="citacard-b">'
+    +'<div class="citacard-row"><span class="citacard-k">PACIENTE</span><span class="citacard-v">Carlos Méndez Ruiz</span></div>'
+    +'<div class="citacard-row"><span class="citacard-k">FECHA</span><span class="citacard-v">Sábado, 23 may 2026</span></div>'
+    +'<div class="citacard-row"><span class="citacard-k">HORA</span><span class="citacard-v">07:30 AM</span></div>'
+    +'<div class="citacard-row"><span class="citacard-k">DIRECCIÓN</span><span class="citacard-v">Cdla. Los Olivos · Mz 14 V 8 · Samborondón</span></div>'
+    +'<div class="citacard-row"><span class="citacard-k">CONTACTO</span><span class="citacard-v">+593 99 234 5678</span></div>'
+    +'<div class="citacard-row"><span class="citacard-k">FORMA DE PAGO</span><span class="citacard-v">Efectivo (al momento)</span></div>'
+    +'<div class="citacard-cot">'
+    +'<div class="citacard-exam"><span class="citacard-exam-n">Hemograma completo</span><span class="citacard-exam-p">$9.50</span></div>'
+    +'<div class="citacard-exam"><span class="citacard-exam-n">Glucosa en ayunas</span><span class="citacard-exam-p">$8.50</span></div>'
+    +'<div class="citacard-exam"><span class="citacard-exam-n">Perfil lipídico</span><span class="citacard-exam-p">$32.00</span></div>'
+    +'<div class="citacard-exam"><span class="citacard-exam-n">TSH</span><span class="citacard-exam-p">$12.00</span></div>'
+    +'<div class="citacard-exam"><span class="citacard-exam-n">Ferritina sérica · ⚡ API</span><span class="citacard-exam-p">$16.50</span></div>'
+    +'<div class="citacard-recargo"><span class="citacard-recargo-n">🏠 Recargo servicio a domicilio</span><span class="citacard-recargo-p">$7.21</span></div>'
+    +'<div class="citacard-tot"><span class="citacard-tot-l">TOTAL A PAGAR</span><span class="citacard-tot-v">$'+total.toFixed(2)+'</span></div>'
+    +'</div>'
+    +'<div class="citacard-code">📄 CÓDIGO: '+cod+'</div>'
+    +'<div class="citacard-note">⚠ <strong>Importante:</strong> El pago se realiza al momento de la toma de muestra. Lleve la orden o lista de exámenes. Confirmación de cobertura sujeta a disponibilidad del sector.</div>'
+    +'</div>';
+  c.appendChild(el);scrollDn();
+}
+
+// ── ESTADO DEL FLOW ──────────────────────────────────────────
+var flowState={
+  alt:1, screen:0, totalScreens:0,
+  paciente:'Carlos Méndez Ruiz',
+  cedula:'0923456789',
+  telefono:'+593992345678',
+  provincia:'Guayas',
+  ciudad:'Guayaquil',
+  direccion:'Cdla. Los Olivos · Mz 14 V 8 · Samborondón',
+  sector:'Samborondón',
+  fecha:'Sábado, 23 may 2026',
+  hora:'07:30 AM',
+  pago:'efectivo',
+  examenes:'',
+};
+
+var PDP='Buenos días 👋 Bienvenido a Interlab. Estoy aquí para ayudarle con información sobre nuestros servicios.'
+  +'<br><br>🔐 <strong>Protección de sus datos personales</strong><br>'
+  +'Para continuar, necesito su consentimiento expreso para el tratamiento de sus datos personales conforme a nuestra política:<br>'
+  +'👉 <span style="color:var(--g2);text-decoration:underline">interlab.com.ec/proteccióndatos.html</span>'
+  +'<br><br>¿Acepta nuestra política de tratamiento de datos personales?';
+
+// ═══════════════════════════════════════════════════
+// ALTERNATIVA 1 — CON ASESOR
+// ═══════════════════════════════════════════════════
+var ALT1=[
+  {fn:function(){
+    addDp('Hoy · Demo F3 · WDB/593IA para INTERLAB S.A.');
+    addSys('ALTERNATIVA 1 — Recibe orden médica + Formulario · Asesor coordina cita y confirma cobertura');
+  }},
+  {fn:function(){addBot(PDP,'PDP · Aprobación EXPLÍCITA · Regla kickoff · Jelou','nlu');}},
+  {fn:function(){addUsr('Acepto');}},
+  {fn:function(){addBot('Gracias, Carlos. Su consentimiento ha sido registrado.<br><br>¿En qué puedo ayudarle hoy?','PDP confirmado · Sesión iniciada · Jelou','nlu');}},
+  {fn:function(){addUsr('quiero el servicio a domicilio');}},
+  {fn:function(){
+    addBot('Con gusto le ayudo con su <strong>servicio de toma de muestras a domicilio</strong>. ¡Vamos hasta donde estés! 🏠<br><br>¿Tiene la orden médica? Puede enviarme una foto o PDF para que el asesor pueda coordinar su cita.','NLU → DOMICILIO · solicitando orden médica · Jelou','nlu');
+  }},
+  {fn:function(){addUsr('sí, le envío la imagen');}},
+  {fn:function(){addUserOrderImage();}},
+  {fn:function(){
+    addBot('Perfecto, recibí su orden médica.<br><br>Para coordinar su visita, complete los datos en el formulario. Un asesor confirmará la cobertura del sector y le agendará la cita.','Imagen recibida · sin OCR · solicitando datos · Jelou','nlu');
+    addBotCTA(
+      'Por favor complete los datos del domicilio para que el asesor agende su cita.',
+      'Abrir formulario',
+      'openFlow(1)'
+    );
+    setCtx('F3·ALT1·imagen recibida·esperando Flow');
+  }},
+  {fn:function(){
+    addFlowSubmittedMsg({
+      title:'Solicitud de domicilio',
+      fields:[
+        ['Paciente',flowState.paciente],
+        ['Cédula',flowState.cedula],
+        ['Teléfono',flowState.telefono],
+        ['Provincia',flowState.provincia],
+        ['Ciudad',flowState.ciudad],
+        ['Dirección',flowState.direccion],
+        ['Sector',flowState.sector],
+        ['Fecha solicitada',flowState.fecha],
+        ['Hora preferida',flowState.hora],
+        ['Forma de pago',flowState.pago==='efectivo'?'Efectivo (al momento)':flowState.pago==='tarjeta'?'Tarjeta':'Transferencia'],
+      ],
+    });
+  }},
+  {fn:function(){
+    addBot('Recibimos su solicitud, Carlos. Un asesor revisará su orden médica y los datos, confirmará la cobertura del sector y le contactará para agendar su cita.<br><br>⏰ <strong>Horario de atención Guayaquil:</strong><br>Lun-Vie 06h00 - 21h30 · Sáb-Dom 07h00 - 16h30 · 365 días','Solicitud recibida · escalando asesor · Jelou','api');
+    addAsesorPanel({
+      sections:[
+        {title:'Conversación previa al Flow',fields:[
+          ['PDP aceptado','✓ Sí — registrado'],
+          ['Intención detectada','Servicio a domicilio'],
+          ['Orden médica adjuntada','✓ Imagen recibida — sin procesar OCR'],
+        ]},
+        {title:'Datos del paciente',fields:[
+          ['Paciente',flowState.paciente],
+          ['Cédula',flowState.cedula],
+          ['Teléfono',flowState.telefono],
+        ]},
+        {title:'Datos del domicilio',fields:[
+          ['Provincia',flowState.provincia],
+          ['Ciudad',flowState.ciudad],
+          ['Dirección',flowState.direccion],
+          ['Sector',flowState.sector],
+        ]},
+        {title:'Cita solicitada',fields:[
+          ['Fecha',flowState.fecha],
+          ['Hora preferida',flowState.hora],
+          ['Forma de pago',flowState.pago==='efectivo'?'Efectivo (al momento)':flowState.pago==='tarjeta'?'Tarjeta':'Transferencia'],
+        ]},
+        {title:'Acción pendiente del asesor',fields:[
+          ['1','Revisar imagen de la orden médica'],
+          ['2','Validar cobertura del sector — Samborondón'],
+          ['3','Verificar agenda disponible para la fecha solicitada'],
+          ['4','Identificar exámenes en LIS y cotizar (+ recargo $7.21)'],
+          ['5','Confirmar cita con el cliente y prestador asignado'],
+        ]},
+      ]
+    },'El asesor recibe <strong>imagen de la orden + datos completos del domicilio</strong>. Coordina cita, confirma cobertura del sector y asigna prestador.');
+    done();
+  }},
+];
+
+// ═══════════════════════════════════════════════════
+// ALTERNATIVA 2 — AUTOMATIZADA
+// ═══════════════════════════════════════════════════
+var ALT2=[
+  {fn:function(){
+    addDp('Hoy · Demo F3 · WDB/593IA para INTERLAB S.A.');
+    addSys('ALTERNATIVA 2 — OCR + IA → Formulario → Agendamiento automático con cotización + recargo $7.21');
+  }},
+  {fn:function(){addBot(PDP,'PDP · Aprobación EXPLÍCITA · Regla kickoff · Jelou','nlu');}},
+  {fn:function(){addUsr('Acepto');}},
+  {fn:function(){addBot('Gracias, Carlos. Su consentimiento ha sido registrado.<br><br>¿En qué puedo ayudarle hoy?','PDP confirmado · Sesión iniciada · Jelou','nlu');}},
+  {fn:function(){addUsr('quiero el servicio a domicilio');}},
+  {fn:function(){
+    addBot('Con gusto. ¡Vamos hasta donde estés! 🏠<br><br>¿Tiene la orden médica? Puede enviarme una foto o PDF y le ayudo a identificar los exámenes automáticamente para cotizar al instante.','NLU → DOMICILIO · ofreciendo OCR · Jelou','nlu');
+  }},
+  {fn:function(){addUsr('sí, le envío la imagen');}},
+  {fn:function(){addUserOrderImage();}},
+  {fn:function(){
+    addBot('🤖 Procesando su orden médica con OCR + IA...<br><em style="color:#888;font-size:11px">Identificando exámenes con el catálogo Interlab</em>','OCR + IA · API 557 exámenes · procesando · Jelou','api');
+  }},
+  {fn:function(){addOCRResult();}},
+  {fn:function(){
+    addBot('Identifiqué <strong>5 exámenes</strong> en su orden — 4 del catálogo principal y 1 (<strong>Ferritina sérica</strong>) vía API 557 exámenes.<br><br>Ahora le abro el formulario para coordinar su visita a domicilio.','OCR exitoso · solicitando datos domicilio · Jelou','nlu');
+    addBotCTA(
+      'Complete los datos del domicilio para agendar su cita.',
+      'Abrir formulario',
+      'openFlow(2)'
+    );
+    setCtx('F3·ALT2·OCR completo·esperando Flow');
+  }},
+  {fn:function(){
+    addFlowSubmittedMsg({
+      title:'Agendamiento de domicilio',
+      fields:[
+        ['Paciente',flowState.paciente],
+        ['Cédula',flowState.cedula],
+        ['Teléfono',flowState.telefono],
+        ['Dirección',flowState.direccion],
+        ['Sector',flowState.sector],
+        ['Fecha',flowState.fecha],
+        ['Hora',flowState.hora],
+        ['Forma de pago',flowState.pago==='efectivo'?'Efectivo (al momento)':flowState.pago==='tarjeta'?'Tarjeta':'Transferencia'],
+      ],
+      exams:[
+        {n:'Hemograma completo',p:9.50},
+        {n:'Glucosa en ayunas',p:8.50},
+        {n:'Perfil lipídico',p:32.00},
+        {n:'TSH',p:12.00},
+        {n:'Ferritina sérica · ⚡ API',p:16.50},
+      ],
+      total:85.71,
+    });
+  }},
+  {fn:function(){
+    addBot('⚡ Validando cobertura del sector Samborondón y disponibilidad de agenda...','API Interlab · validando cobertura · Jelou','api');
+  }},
+  {fn:function(){
+    addBot('✅ ¡Cita agendada al instante, Carlos!<br><br>📅 <strong>Sábado, 23 may 2026 · 07:30 AM</strong><br>📍 Sector Samborondón — cobertura confirmada<br>👤 Prestador asignado: Lcdo. Alejandro Sarche','Cita agendada · API exitosa · prestador asignado · Jelou','api');
+    addConfirmacionCita();
+  }},
+  {fn:function(){
+    addBot('📧 Confirmación enviada a su correo<br><br>Le recordamos las condiciones importantes:<br><br>⚠ Pruebas en ayuno requieren mínimo <strong>48 horas</strong> de anticipación<br>⚠ El pago se realiza al momento de la toma<br>⚠ No aplica ODA ni COPAGOS de seguros médicos para domicilio<br>⚠ Las solicitudes se atienden por orden de recepción','Confirmación + condiciones obligatorias · Jelou','nlu');
+  }},
+  {fn:function(){
+    addBot('¿Hay algo más en lo que pueda ayudarle hoy?','Cierre A · Jelou','nlu');
+  }},
+  {fn:function(){addUsr('no, gracias, eso era todo');}},
+  {fn:function(){
+    addBot('Con mucho gusto, Carlos. El prestador llegará a su domicilio el sábado a las 07:30 AM. ¡Vamos hasta donde estés! 🏠<br><br>📞 Si necesita reagendar: <strong>099 216 1438</strong> o 042-973526<br><br>¡Que tenga un excelente día! 👋','Cierre post-agendamiento personalizado · Jelou','nlu');
+    done();
+  }},
+];
+
+// ═══════════════════════════════════════════════════
+// WHATSAPP FLOW
+// ═══════════════════════════════════════════════════
+var FLOW_SCREENS={
+  1: ['paciente','domicilio','cita','pago','resumen'],
+  2: ['paciente','domicilio','cita','pago','resumen']
+};
+
+function openFlow(alt){
+  flowState.alt=alt;
+  flowState.screen=0;
+  flowState.totalScreens=FLOW_SCREENS[alt].length;
+  document.getElementById('flowmodal').className='flowmodal show';
+  document.body.classList.add('flow-open');
+  renderFlowScreen();
+}
+function closeFlow(){
+  document.getElementById('flowmodal').className='flowmodal';
+  document.body.classList.remove('flow-open');
+  fixH();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      var c=document.getElementById('chat');
+      if(c)c.scrollTop=c.scrollHeight+9999;
+    });
+  });
+}
+function submitFlow(){closeFlow();setTimeout(function(){nextStep();},350);}
+function flowNext(){
+  if(flowState.screen<flowState.totalScreens-1){flowState.screen++;renderFlowScreen();}
+  else{submitFlow();}
+}
+
+function renderFlowScreen(){
+  var screens=FLOW_SCREENS[flowState.alt];
+  var screen=screens[flowState.screen];
+  var prog=document.getElementById('flowprog');
+  prog.innerHTML='';
+  for(var i=0;i<flowState.totalScreens;i++){
+    var b=document.createElement('div');
+    b.className='flowprog-bar'+(i<flowState.screen?' done':i===flowState.screen?' on':'');
+    prog.appendChild(b);
+  }
+  document.getElementById('flowtitle').textContent='Servicio a Domicilio · '+(flowState.screen+1)+' de '+flowState.totalScreens;
+  if(screen==='paciente')renderPaciente();
+  else if(screen==='domicilio')renderDomicilio();
+  else if(screen==='cita')renderCita();
+  else if(screen==='pago')renderPago();
+  else if(screen==='resumen')renderResumen();
+}
+
+function renderPaciente(){
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Datos del paciente</div>'
+    +'<div class="flowscreendesc">Información de la persona que recibirá el servicio.</div>'
+    +'<div class="flowfield"><div class="flowlbl">Nombres completos del paciente <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.paciente+'" oninput="flowState.paciente=this.value" placeholder="Nombres y apellidos"/></div>'
+    +'<div class="flowfield"><div class="flowlbl">Cédula del paciente <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.cedula+'" oninput="flowState.cedula=this.value" placeholder="Documento de identidad"/></div>'
+    +'<div class="flowfield"><div class="flowlbl">Teléfono de contacto <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.telefono+'" oninput="flowState.telefono=this.value" placeholder="+593 99 999 9999" type="tel"/></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 1 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Paciente</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.paciente&&flowState.cedula&&flowState.telefono);
+}
+
+function renderDomicilio(){
+  var provincias=['Guayas','Pichincha','Manabí','El Oro','Los Ríos','Azuay'];
+  var ciudades={
+    'Guayas':['Guayaquil','Milagro','Samborondón','Daule'],
+    'Pichincha':['Quito'],
+    'Manabí':['Portoviejo','Manta'],
+    'El Oro':['Machala'],
+    'Los Ríos':['Quevedo'],
+    'Azuay':['Cuenca']
+  };
+  var optProv=provincias.map(function(p){return '<option value="'+p+'" '+(flowState.provincia===p?'selected':'')+'>'+p+'</option>';}).join('');
+  var ciudOpts=(ciudades[flowState.provincia]||[]).map(function(c){return '<option value="'+c+'" '+(flowState.ciudad===c?'selected':'')+'>'+c+'</option>';}).join('');
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Dirección del domicilio</div>'
+    +'<div class="flowscreendesc">Lugar donde se realizará la toma de muestra. El servicio aplica solo en provincias con cobertura.</div>'
+    +'<div class="flowfield"><div class="flowlbl">Provincia <span class="req">*</span></div>'
+    +'<select class="flowselect" onchange="flowState.provincia=this.value;flowState.ciudad=\'\';renderDomicilio()">'+optProv+'</select></div>'
+    +'<div class="flowfield"><div class="flowlbl">Ciudad <span class="req">*</span></div>'
+    +'<select class="flowselect" onchange="flowState.ciudad=this.value">'+ciudOpts+'</select></div>'
+    +'<div class="flowfield"><div class="flowlbl">Dirección completa <span class="req">*</span></div>'
+    +'<textarea class="flowtextarea" oninput="flowState.direccion=this.value" placeholder="Calle principal, número, referencias">'+flowState.direccion+'</textarea></div>'
+    +'<div class="flowfield"><div class="flowlbl">Sector / Urbanización <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.sector+'" oninput="flowState.sector=this.value" placeholder="Sector o urbanización"/></div>'
+    +'<div class="flownote"><div class="flownote-ico">📍</div><div><strong>Confirmaremos la cobertura del sector</strong> al recibir su solicitud. El servicio está sujeto a la disponibilidad del sector.</div></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 2 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Dirección</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.provincia&&flowState.ciudad&&flowState.direccion&&flowState.sector);
+}
+
+function renderCita(){
+  var horario=flowState.ciudad==='Guayaquil'
+    ? 'Lun-Vie 06h00 - 21h30<br>Sáb-Dom 07h00 - 16h30<br>365 días del año'
+    : flowState.ciudad==='Milagro'
+    ? 'Lun-Vie 07h00 - 15h00<br>Sábado 07h00 - 15h00'
+    : 'Lun-Vie 07h00 - 16h00';
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Agendar visita</div>'
+    +'<div class="flowscreendesc">Fecha y hora aproximada en la que requiere el servicio.</div>'
+    +'<div class="flowfield"><div class="flowlbl">Fecha solicitada <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.fecha+'" oninput="flowState.fecha=this.value" placeholder="Ej: Sábado 23 may 2026"/></div>'
+    +'<div class="flowfield"><div class="flowlbl">Hora preferida <span class="req">*</span></div>'
+    +'<input class="flowinp" value="'+flowState.hora+'" oninput="flowState.hora=this.value" placeholder="Ej: 07:30 AM"/></div>'
+    +'<div class="flowhorarios">'
+    +'<div class="flowhorarios-t">⏰ Horario de atención en '+flowState.ciudad+'</div>'
+    +'<div class="flowhorarios-l">'+horario+'</div>'
+    +'</div>'
+    +'<div class="flownote"><div class="flownote-ico">⏱️</div><div>Si tiene <strong>pruebas en ayuno</strong>, sugerimos programar con mínimo <strong>48 horas</strong> de anticipación. Las solicitudes se atienden por orden de recepción.</div></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 3 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Cita</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=!(flowState.fecha&&flowState.hora);
+}
+
+function renderPago(){
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Forma de pago</div>'
+    +'<div class="flowscreendesc">El pago se realiza al momento de la toma de muestra junto con la orden o lista de exámenes.</div>'
+    +'<div class="flowradios">'
+    +'<div class="flowradio '+(flowState.pago==='efectivo'?'on':'')+'" onclick="setPago(\'efectivo\')">'
+    +'<div class="flowradio-dot"></div>'
+    +'<div class="flowradio-info"><div class="flowradio-tit">Efectivo</div><div class="flowradio-sub">Pago en moneda local al prestador</div></div>'
+    +'<div class="flowradio-icon">💵</div>'
+    +'</div>'
+    +'<div class="flowradio '+(flowState.pago==='tarjeta'?'on':'')+'" onclick="setPago(\'tarjeta\')">'
+    +'<div class="flowradio-dot"></div>'
+    +'<div class="flowradio-info"><div class="flowradio-tit">Tarjeta</div><div class="flowradio-sub">Crédito o débito · POS móvil del prestador</div></div>'
+    +'<div class="flowradio-icon">💳</div>'
+    +'</div>'
+    +'<div class="flowradio '+(flowState.pago==='transferencia'?'on':'')+'" onclick="setPago(\'transferencia\')">'
+    +'<div class="flowradio-dot"></div>'
+    +'<div class="flowradio-info"><div class="flowradio-tit">Transferencia</div><div class="flowradio-sub">Bancaria o billetera digital (De Una)</div></div>'
+    +'<div class="flowradio-icon">📱</div>'
+    +'</div>'
+    +'</div>'
+    +'<div class="flownote"><div class="flownote-ico">⚠️</div><div><strong>Importante:</strong> El servicio a domicilio <strong>no aplica para ODA ni COPAGOS</strong> de seguros médicos. El pago es directo al prestador.</div></div>';
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso 4 de '+flowState.totalScreens+'</div><div class="flowfoot-tot-l" style="margin-top:2px">Pago</div>';
+  document.getElementById('flowsend').textContent='Continuar';
+  document.getElementById('flowsend').disabled=false;
+}
+function setPago(p){flowState.pago=p;renderPago();}
+
+function renderResumen(){
+  var isAlt2=flowState.alt===2;
+  var examenes='';
+  if(isAlt2){
+    examenes='<div class="summbox">'
+      +'<div class="summlbl">Exámenes (detectados por OCR)</div>'
+      +'<div style="font-size:12px;color:#111;line-height:1.6">'
+      +'• Hemograma completo · $9.50<br>'
+      +'• Glucosa en ayunas · $8.50<br>'
+      +'• Perfil lipídico · $32.00<br>'
+      +'• TSH · $12.00<br>'
+      +'• Ferritina sérica ⚡ · $16.50<br>'
+      +'</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid #E2E8F0;font-size:11px;color:#92400E"><span>🏠 Recargo domicilio</span><span style="font-weight:700;font-family:\'JetBrains Mono\',monospace">$7.21</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-top:6px;padding:8px 10px;background:#075E54;color:#fff;border-radius:6px"><span style="font-size:11px;font-weight:700">TOTAL A PAGAR</span><span style="font-size:16px;font-weight:800;font-family:\'JetBrains Mono\',monospace">$85.71</span></div>'
+      +'</div>';
+  }
+  document.getElementById('flowbody').innerHTML=
+    '<div class="flowscreentit">Revise y envíe</div>'
+    +'<div class="flowscreendesc">Verifique que la información sea correcta antes de '+(isAlt2?'agendar':'enviar al asesor')+'.</div>'
+    +'<div class="summbox">'
+    +'<div class="summsec"><div class="summlbl">Paciente</div><div class="summval">'+flowState.paciente+' · CI '+flowState.cedula+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Teléfono</div><div class="summval">'+flowState.telefono+'</div></div>'
+    +'</div>'
+    +'<div class="summbox">'
+    +'<div class="summsec"><div class="summlbl">Dirección</div><div class="summval">'+flowState.direccion+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Sector</div><div class="summval">'+flowState.sector+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Provincia · Ciudad</div><div class="summval">'+flowState.provincia+' · '+flowState.ciudad+'</div></div>'
+    +'</div>'
+    +'<div class="summbox">'
+    +'<div class="summsec"><div class="summlbl">Fecha · Hora</div><div class="summval">'+flowState.fecha+' · '+flowState.hora+'</div></div>'
+    +'<div class="summsec"><div class="summlbl">Forma de pago</div><div class="summval">'+(flowState.pago==='efectivo'?'Efectivo (al momento)':flowState.pago==='tarjeta'?'Tarjeta':'Transferencia / De Una')+'</div></div>'
+    +'</div>'
+    +examenes;
+  document.getElementById('flowfootinfo').innerHTML='<div class="flowfoot-tot-c">Paso final</div><div class="flowfoot-tot-l" style="margin-top:2px">Confirmar y enviar</div>';
+  document.getElementById('flowsend').textContent=isAlt2?'Agendar cita':'Enviar al asesor';
+  document.getElementById('flowsend').disabled=false;
+}
+
+// ── RUNNER ─────────────────────────────────────────────
+function startAlt(n){
+  currentAlt=n;stepIdx=0;
+  document.getElementById('intro').className='hide';
+  setTimeout(function(){document.getElementById('intro').style.display='none';},500);
+  document.getElementById('main').className='show';
+  document.getElementById('altbadge').textContent='ALT '+n;
+  document.getElementById('bst').textContent='F3 · Alternativa '+n+' · Powered by Jelou';
+  fixH();
+  document.getElementById('chat').innerHTML='';
+  document.getElementById('nxtbtn').disabled=false;
+  document.getElementById('nxtbtn').textContent='▶ Siguiente paso';
+  setCtx(n===1?'F3·ALT1·Con Asesor':'F3·ALT2·Automatizada');
+  setHint('▶ Presiona Siguiente paso para avanzar');
+}
+function nextStep(){
+  var arr=currentAlt===1?ALT1:ALT2;
+  if(stepIdx>=arr.length){done();return;}
+  arr[stepIdx].fn();
+  stepIdx++;
+  scrollDn();
+  if(stepIdx>=arr.length){done();}
+}
+function restart(){startAlt(currentAlt);}
+function goIntro(){
+  document.getElementById('main').className='';
+  document.getElementById('intro').style.display='flex';
+  document.getElementById('intro').className='';
+}
+</script>
+</body>
+</html>
